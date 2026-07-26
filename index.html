@@ -1,0 +1,2058 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة متابعة إنجاز خطة تطوير جمعية سندكم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Markazi+Text:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root{
+    --bg:#EEF0E9;
+    --bg-deep:#E6E9E0;
+    --surface:#FFFFFF;
+    --surface-alt:#F6F7F1;
+    --ink:#16312B;
+    --ink-soft:#4B5D56;
+    --ink-faint:#7C8B85;
+    --line:#DCE1D6;
+    --line-strong:#C7CFC1;
+    --gold:#B8863B;
+    --gold-deep:#93692A;
+    --gold-soft:#EFDFB9;
+    --teal:#1F6F5C;
+    --teal-soft:#D8E9E2;
+    --amber:#C08A2E;
+    --amber-soft:#F3E3C4;
+    --slate:#8A968F;
+    --slate-soft:#E7E9E3;
+    --radius-lg:20px;
+    --radius-md:14px;
+    --radius-sm:9px;
+    --shadow:0 1px 2px rgba(22,49,43,0.04), 0 10px 30px -14px rgba(22,49,43,0.16);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(1100px 500px at 85% -10%, rgba(184,134,59,0.09), transparent 60%),
+      radial-gradient(900px 500px at 10% 0%, rgba(31,111,92,0.07), transparent 55%),
+      var(--bg);
+    color:var(--ink);
+    font-family:'IBM Plex Sans Arabic', 'Segoe UI', sans-serif;
+    font-weight:400;
+    line-height:1.65;
+    min-height:100vh;
+  }
+
+  .display{ font-family:'Markazi Text','IBM Plex Sans Arabic',serif; }
+
+  .page{ max-width:1240px; margin:0 auto; padding:28px 24px 80px; }
+
+  /* ---------- MASTHEAD ---------- */
+  .masthead{
+    display:flex; align-items:flex-end; justify-content:space-between; gap:24px;
+    padding:26px 32px; background:var(--surface); border:1px solid var(--line);
+    border-radius:var(--radius-lg); box-shadow:var(--shadow);
+    position:relative; overflow:hidden;
+  }
+  .masthead::before{
+    content:""; position:absolute; inset-inline-start:0; top:0; bottom:0; width:6px;
+    background:linear-gradient(180deg,var(--gold),var(--teal));
+  }
+  .masthead .id{ display:flex; flex-direction:column; gap:6px; }
+  .eyebrow{
+    display:flex; align-items:center; gap:10px;
+    font-size:13px; letter-spacing:.02em; color:var(--gold-deep); font-weight:600;
+    text-transform:none;
+  }
+  .eyebrow .dot{ width:7px; height:7px; border-radius:50%; background:var(--gold); display:inline-block;}
+  h1.title{
+    margin:2px 0 0; font-size:34px; font-weight:700; color:var(--ink); letter-spacing:0;
+  }
+  .subtitle{ color:var(--ink-soft); font-size:15.5px; margin-top:2px; }
+  .masthead .meta-right{ text-align:left; display:flex; flex-direction:column; gap:6px; align-items:flex-end; }
+  .badge-period{
+    background:var(--surface-alt); border:1px solid var(--line-strong); color:var(--ink);
+    padding:7px 16px; border-radius:999px; font-size:13.5px; font-weight:600;
+  }
+  .gen-note{ font-size:12px; color:var(--ink-faint); }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    margin-top:22px; display:grid; grid-template-columns:320px 1fr; gap:22px;
+  }
+  .ring-card, .kpi-card, .chart-card, .track-card{
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-lg);
+    box-shadow:var(--shadow);
+  }
+  .ring-card{
+    padding:26px; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:14px; text-align:center;
+  }
+  .ring-wrap{ position:relative; width:220px; height:220px; }
+  .ring-wrap svg{ width:100%; height:100%; transform:rotate(-90deg); }
+  .ring-center{
+    position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  }
+  .ring-center .pct{ font-family:'Markazi Text',serif; font-size:54px; font-weight:700; color:var(--ink); line-height:1; }
+  .ring-center .pct span{ font-size:26px; font-weight:600; color:var(--ink-soft); }
+  .ring-center .lbl{ font-size:12.5px; color:var(--ink-faint); margin-top:4px; }
+  .ring-legend{ display:flex; gap:14px; flex-wrap:wrap; justify-content:center; font-size:12.5px; color:var(--ink-soft);}
+  .ring-legend .item{ display:flex; align-items:center; gap:6px; }
+  .ring-legend .sw{ width:9px; height:9px; border-radius:3px; display:inline-block; }
+
+  .kpi-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:16px; }
+  .kpi-card{ padding:20px 20px 18px; display:flex; flex-direction:column; gap:10px; position:relative; }
+  .kpi-card .kpi-top{ display:flex; align-items:center; justify-content:space-between; }
+  .kpi-icon{
+    width:34px; height:34px; border-radius:10px; display:flex; align-items:center; justify-content:center;
+    font-size:16px;
+  }
+  .kpi-num{ font-family:'Markazi Text',serif; font-size:38px; font-weight:700; color:var(--ink); line-height:1; }
+  .kpi-lbl{ font-size:13px; color:var(--ink-soft); font-weight:500; }
+  .kpi-sub{ font-size:11.5px; color:var(--ink-faint); }
+
+  .kpi-total .kpi-icon{ background:var(--gold-soft); color:var(--gold-deep); }
+  .kpi-done .kpi-icon{ background:var(--teal-soft); color:var(--teal); }
+  .kpi-prog .kpi-icon{ background:var(--amber-soft); color:var(--amber); }
+  .kpi-pending .kpi-icon{ background:var(--slate-soft); color:var(--slate); }
+
+  /* ---------- CHARTS ---------- */
+  .charts-row{ margin-top:22px; display:grid; grid-template-columns:1.35fr 1fr; gap:22px; align-items:stretch; }
+  .chart-card{ padding:22px 24px; }
+  .card-head{ display:flex; align-items:baseline; justify-content:space-between; margin-bottom:14px; }
+  .card-head h3{ margin:0; font-size:17px; font-weight:700; color:var(--ink); }
+  .card-head .hint{ font-size:12px; color:var(--ink-faint); }
+  .chart-canvas-wrap{ position:relative; }
+
+  .status-legend{ display:flex; justify-content:center; gap:18px; margin-top:14px; flex-wrap:wrap; }
+  .status-legend .item{ display:flex; align-items:center; gap:7px; font-size:13px; color:var(--ink-soft); }
+  .status-legend .sw{ width:10px; height:10px; border-radius:3px; }
+  .status-legend b{ color:var(--ink); }
+
+  /* ---------- PRIORITY STRIP ---------- */
+  .priority-strip{
+    margin-top:22px; display:grid; grid-template-columns:repeat(3,1fr); gap:16px;
+  }
+  .pr-card{ background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-md);
+    padding:16px 20px; display:flex; align-items:center; justify-content:space-between; box-shadow:var(--shadow); }
+  .pr-name{ font-size:14px; font-weight:600; color:var(--ink); }
+  .pr-count{ font-size:12px; color:var(--ink-faint); }
+  .pr-bar-wrap{ flex:1; margin:0 16px; height:8px; background:var(--surface-alt); border-radius:999px; overflow:hidden; border:1px solid var(--line); }
+  .pr-bar{ height:100%; border-radius:999px; }
+  .pr-pct{ font-family:'Markazi Text',serif; font-weight:700; font-size:20px; color:var(--ink); min-width:46px; text-align:left; }
+
+  /* ---------- TRACK TABS ---------- */
+  .tracks{ margin-top:30px; }
+  .tracks-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; flex-wrap:wrap; gap:10px; }
+  .tracks-head h2{ font-size:21px; margin:0; font-weight:700; }
+  .tracks-head p{ margin:2px 0 0; font-size:13px; color:var(--ink-soft); }
+
+  .tabs{ display:flex; gap:8px; background:var(--surface-alt); padding:5px; border-radius:999px; border:1px solid var(--line); }
+  .tabs input{ display:none; }
+  .tabs label{
+    padding:9px 20px; border-radius:999px; font-size:13.5px; font-weight:600; color:var(--ink-soft);
+    cursor:pointer; transition:.15s; user-select:none;
+  }
+  #tab-consulting:checked ~ .tabs label[for="tab-consulting"],
+  #tab-execution:checked ~ .tabs label[for="tab-execution"]{
+    background:var(--ink); color:#fff;
+  }
+  .panel{ display:none; }
+  #tab-consulting:checked ~ .panels #panel-consulting{ display:block; }
+  #tab-execution:checked ~ .panels #panel-execution{ display:block; }
+
+  .group-list{ display:flex; flex-direction:column; gap:12px; }
+
+  .exec-parent{
+    display:flex; align-items:center; gap:16px; flex-wrap:wrap;
+    background:linear-gradient(90deg, rgba(184,134,59,0.10), rgba(31,111,92,0.06));
+    border:1px solid var(--line-strong); border-radius:var(--radius-md);
+    padding:18px 22px; margin-bottom:14px;
+  }
+  .exec-parent .ep-title{ font-weight:700; font-size:16px; color:var(--ink); }
+  .exec-parent .ep-sub{ font-size:12.5px; color:var(--ink-soft); margin-top:2px; }
+  .exec-parent .ep-spacer{ flex:1; }
+  .exec-parent .ep-bar-wrap{ width:220px; height:10px; background:var(--surface); border-radius:999px; overflow:hidden; border:1px solid var(--line); }
+  .exec-parent .ep-bar{ height:100%; border-radius:999px; background:linear-gradient(90deg,var(--gold),var(--teal)); }
+  .exec-parent .ep-pct{ font-family:'Markazi Text',serif; font-weight:700; font-size:26px; color:var(--ink); min-width:56px; text-align:left; }
+
+  details.group{
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-md);
+    box-shadow:var(--shadow); overflow:hidden;
+  }
+  details.group > summary{
+    list-style:none; cursor:pointer; padding:16px 20px; display:flex; align-items:center; gap:16px;
+  }
+  details.group > summary::-webkit-details-marker{ display:none; }
+  .grp-chev{ width:22px; height:22px; flex:none; display:flex; align-items:center; justify-content:center;
+    border-radius:50%; background:var(--surface-alt); border:1px solid var(--line); font-size:11px; color:var(--ink-soft);
+    transition:transform .18s; }
+  details.group[open] .grp-chev{ transform:rotate(90deg); }
+  .grp-name{ font-weight:700; font-size:14.5px; color:var(--ink); flex:1; min-width:180px; }
+  .grp-count{ font-size:12px; color:var(--ink-faint); white-space:nowrap; }
+  .grp-bar-wrap{ width:160px; height:9px; background:var(--surface-alt); border-radius:999px; overflow:hidden; border:1px solid var(--line); }
+  .grp-bar{ height:100%; border-radius:999px; background:linear-gradient(90deg,var(--gold),var(--teal)); }
+  .grp-pct{ font-family:'Markazi Text',serif; font-weight:700; font-size:19px; color:var(--ink); min-width:44px; text-align:left; }
+
+  .grp-body{ border-top:1px solid var(--line); background:var(--surface-alt); padding:6px 14px 14px; }
+
+  details.task{
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-sm);
+    margin-top:10px; overflow:hidden;
+  }
+  details.task > summary{
+    list-style:none; cursor:pointer; padding:12px 16px; display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+  }
+  details.task > summary::-webkit-details-marker{ display:none; }
+  .task-idx{
+    width:26px; height:26px; border-radius:8px; background:var(--surface-alt); border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; color:var(--ink-soft); flex:none;
+  }
+  .task-name{ font-size:13.8px; font-weight:600; color:var(--ink); flex:1; min-width:220px; }
+  .status-chip{
+    font-size:11.5px; font-weight:600; padding:4px 10px; border-radius:999px; white-space:nowrap; flex:none;
+  }
+  .status-chip.completed{ background:var(--teal-soft); color:var(--teal); }
+  .status-chip.in_progress{ background:var(--amber-soft); color:var(--amber); }
+  .status-chip.not_started{ background:var(--slate-soft); color:var(--ink-faint); }
+
+  .priority-chip{
+    font-size:11px; font-weight:600; padding:4px 9px; border-radius:999px; white-space:nowrap; flex:none;
+    border:1px solid var(--line-strong); color:var(--ink-soft); background:#fff;
+  }
+
+  .task-bar-wrap{ width:110px; height:7px; background:var(--surface-alt); border-radius:999px; overflow:hidden; border:1px solid var(--line); flex:none; }
+  .task-bar{ height:100%; border-radius:999px; }
+  .task-pct{ font-family:'Markazi Text',serif; font-weight:700; font-size:15.5px; color:var(--ink); min-width:36px; text-align:left; flex:none; }
+  .task-chev{ width:18px; height:18px; flex:none; display:flex; align-items:center; justify-content:center;
+    border-radius:50%; background:var(--surface-alt); font-size:10px; color:var(--ink-faint); transition:transform .18s; }
+  details.task[open] .task-chev{ transform:rotate(90deg); }
+
+  .task-body{ border-top:1px solid var(--line); padding:14px 18px 16px; font-size:13px; color:var(--ink-soft); }
+  .task-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px 20px; margin-bottom:12px; }
+  .task-field b{ display:block; font-size:11px; color:var(--ink-faint); font-weight:600; margin-bottom:3px; }
+  .task-field span{ font-size:13px; color:var(--ink); }
+  .notes-title{ font-size:11.5px; font-weight:700; color:var(--ink-faint); margin:10px 0 6px; }
+  .notes-list{ margin:0; padding-inline-start:18px; display:flex; flex-direction:column; gap:5px; }
+  .notes-list li{ font-size:13px; color:var(--ink-soft); }
+
+  footer.foot{ margin-top:40px; text-align:center; font-size:12px; color:var(--ink-faint); }
+
+  @media (max-width: 900px){
+    .hero{ grid-template-columns:1fr; }
+    .kpi-grid{ grid-template-columns:1fr 1fr; }
+    .charts-row{ grid-template-columns:1fr; }
+    .priority-strip{ grid-template-columns:1fr; }
+    .masthead{ flex-direction:column; align-items:flex-start; }
+    .masthead .meta-right{ align-items:flex-start; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="masthead">
+    <div class="id">
+      <div class="eyebrow"><span class="dot"></span> جمعية سندكم لرعاية الأيتام</div>
+      <h1 class="title display">لوحة متابعة إنجاز الخطة الزمنية الموحّدة</h1>
+      <div class="subtitle">تتبّع تنفيذ مهام خطة التطوير المؤسسي ومخرجاتها أولًا بأول</div>
+    </div>
+    <div class="meta-right">
+      <span class="badge-period" id="period-badge">تقرير إنجاز شهر يوليو 2026</span>
+      <span class="gen-note" id="gen-note"></span>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="ring-card">
+      <div class="ring-wrap">
+        <svg viewBox="0 0 220 220">
+          <circle cx="110" cy="110" r="92" fill="none" stroke="#E4E7DE" stroke-width="18"/>
+          <circle id="ring-completed" cx="110" cy="110" r="92" fill="none" stroke="#1F6F5C" stroke-width="18" stroke-linecap="round"/>
+          <circle id="ring-progress" cx="110" cy="110" r="92" fill="none" stroke="#C08A2E" stroke-width="18" stroke-linecap="round"/>
+        </svg>
+        <div class="ring-center">
+          <div class="pct" id="ring-pct">41<span>%</span></div>
+          <div class="lbl">نسبة الإنجاز الإجمالية</div>
+        </div>
+      </div>
+      <div class="ring-legend" id="ring-legend"></div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card kpi-total">
+        <div class="kpi-top"><div class="kpi-icon">◆</div></div>
+        <div class="kpi-num" id="kpi-total">—</div>
+        <div class="kpi-lbl">إجمالي المهام</div>
+        <div class="kpi-sub" id="kpi-total-sub">عبر 16 مرحلة ومجموعة عمل</div>
+      </div>
+      <div class="kpi-card kpi-done">
+        <div class="kpi-top"><div class="kpi-icon">●</div></div>
+        <div class="kpi-num" id="kpi-done">—</div>
+        <div class="kpi-lbl">مهام ومخرجات مكتملة</div>
+        <div class="kpi-sub" id="kpi-done-sub"></div>
+      </div>
+      <div class="kpi-card kpi-prog">
+        <div class="kpi-top"><div class="kpi-icon">◐</div></div>
+        <div class="kpi-num" id="kpi-prog">—</div>
+        <div class="kpi-lbl">قيد التنفيذ الجزئي</div>
+        <div class="kpi-sub" id="kpi-prog-sub"></div>
+      </div>
+      <div class="kpi-card kpi-pending">
+        <div class="kpi-top"><div class="kpi-icon">○</div></div>
+        <div class="kpi-num" id="kpi-pending">—</div>
+        <div class="kpi-lbl">لم تبدأ بعد</div>
+        <div class="kpi-sub" id="kpi-pending-sub"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="charts-row">
+    <div class="chart-card">
+      <div class="card-head">
+        <h3>نسبة الإنجاز حسب المرحلة / المجموعة</h3>
+        <span class="hint">16 مرحلة ومجموعة عمل</span>
+      </div>
+      <div class="chart-canvas-wrap" style="height:480px;">
+        <canvas id="groupsChart"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="card-head">
+        <h3>توزيع حالة المهام</h3>
+        <span class="hint">85 مهمة</span>
+      </div>
+      <div class="chart-canvas-wrap" style="height:300px;">
+        <canvas id="statusChart"></canvas>
+      </div>
+      <div class="status-legend" id="status-legend-2"></div>
+    </div>
+  </section>
+
+  <section class="priority-strip" id="priority-strip"></section>
+
+  <section class="tracks">
+    <div class="tracks-head">
+      <div>
+        <h2>تفصيل المهام حسب المسار</h2>
+        <p>يتضمّن الجدول الموحّد مسارين: الدعم الاستشاري المؤسسي، ومجموعة "الخطة التطويرية للجمعية" التنفيذية بمراحلها الخمس</p>
+      </div>
+    </div>
+
+    <input type="radio" name="track-tab" id="tab-consulting" checked>
+    <input type="radio" name="track-tab" id="tab-execution">
+    <div class="tabs">
+      <label for="tab-consulting">المسار الاستشاري المؤسسي (11 مجموعة)</label>
+      <label for="tab-execution">الخطة التطويرية للجمعية (5 مراحل)</label>
+    </div>
+
+    <div class="panels">
+      <div class="panel" id="panel-consulting">
+        <div class="group-list" id="list-consulting"></div>
+      </div>
+      <div class="panel" id="panel-execution">
+        <div class="exec-parent" id="exec-parent-header"></div>
+        <div class="group-list" id="list-execution"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">لوحة متابعة تفاعلية مُولَّدة من الجدول الزمني الموحّد لخطة تطوير جمعية سندكم — تقرير إنجاز شهر يوليو 2026</footer>
+</div>
+
+<script id="dashboard-data" type="application/json">
+{
+  "meta": {
+    "title": "الجدول الزمني الموحّد لمهام خطة تطوير جمعية سندكم",
+    "period": "تقرير إنجاز شهر يوليو 2026",
+    "total_tasks": 85,
+    "overall_pct": 41,
+    "high_count": 70,
+    "med_count": 15,
+    "low_count": 0,
+    "exec_total_tasks": 41,
+    "exec_overall_pct": 43
+  },
+  "status_counts": {
+    "completed": 21,
+    "in_progress": 20,
+    "not_started": 44
+  },
+  "groups": [
+    {
+      "name": "1. التخطيط المؤسسي والعمليات الداخلية",
+      "short": "1. التخطيط المؤسسي",
+      "track": "consulting",
+      "count": 4,
+      "high": 4,
+      "med": 0,
+      "low": 0,
+      "pct": 62,
+      "completed": 1,
+      "in_progress": 3,
+      "not_started": 0
+    },
+    {
+      "name": "2. العقود والشؤون القانونية",
+      "short": "2. العقود والشؤون القانونية",
+      "track": "consulting",
+      "count": 4,
+      "high": 4,
+      "med": 0,
+      "low": 0,
+      "pct": 38,
+      "completed": 1,
+      "in_progress": 1,
+      "not_started": 2
+    },
+    {
+      "name": "3. المراجعة الداخلية والرقابة",
+      "short": "3. المراجعة الداخلية",
+      "track": "consulting",
+      "count": 4,
+      "high": 4,
+      "med": 0,
+      "low": 0,
+      "pct": 0,
+      "completed": 0,
+      "in_progress": 0,
+      "not_started": 4
+    },
+    {
+      "name": "4. الحوكمة والامتثال وإدارة المخاطر",
+      "short": "4. الحوكمة والامتثال",
+      "track": "consulting",
+      "count": 4,
+      "high": 4,
+      "med": 0,
+      "low": 0,
+      "pct": 25,
+      "completed": 0,
+      "in_progress": 2,
+      "not_started": 2
+    },
+    {
+      "name": "5. النمو والتطوير المؤسسي",
+      "short": "5. النمو والتطوير المؤسسي",
+      "track": "consulting",
+      "count": 4,
+      "high": 4,
+      "med": 0,
+      "low": 0,
+      "pct": 38,
+      "completed": 1,
+      "in_progress": 1,
+      "not_started": 2
+    },
+    {
+      "name": "6. الجوانب المالية والمحاسبية",
+      "short": "6. الجوانب المالية",
+      "track": "consulting",
+      "count": 4,
+      "high": 4,
+      "med": 0,
+      "low": 0,
+      "pct": 75,
+      "completed": 2,
+      "in_progress": 2,
+      "not_started": 0
+    },
+    {
+      "name": "7. متابعة الأداء والخطط التشغيلية والتنفيذية",
+      "short": "7. متابعة الأداء والخطط",
+      "track": "consulting",
+      "count": 4,
+      "high": 4,
+      "med": 0,
+      "low": 0,
+      "pct": 38,
+      "completed": 0,
+      "in_progress": 3,
+      "not_started": 1
+    },
+    {
+      "name": "8. الدعم الاستشاري للإدارة العليا والمجلس",
+      "short": "8. الدعم الاستشاري للإدارة",
+      "track": "consulting",
+      "count": 4,
+      "high": 4,
+      "med": 0,
+      "low": 0,
+      "pct": 62,
+      "completed": 2,
+      "in_progress": 1,
+      "not_started": 1
+    },
+    {
+      "name": "9. مراجعة المبادرات والمشاريع الجديدة",
+      "short": "9. مراجعة المبادرات الجديدة",
+      "track": "consulting",
+      "count": 4,
+      "high": 4,
+      "med": 0,
+      "low": 0,
+      "pct": 12,
+      "completed": 0,
+      "in_progress": 0,
+      "not_started": 4
+    },
+    {
+      "name": "10. مهام الخطة الاستراتيجية",
+      "short": "10. الخطة الاستراتيجية",
+      "track": "consulting",
+      "count": 4,
+      "high": 4,
+      "med": 0,
+      "low": 0,
+      "pct": 12,
+      "completed": 1,
+      "in_progress": 1,
+      "not_started": 2
+    },
+    {
+      "name": "11. الخدمات الاستشارية الأخرى ذات الصلة",
+      "short": "11. خدمات استشارية أخرى",
+      "track": "consulting",
+      "count": 4,
+      "high": 0,
+      "med": 4,
+      "low": 0,
+      "pct": 62,
+      "completed": 0,
+      "in_progress": 1,
+      "not_started": 3
+    },
+    {
+      "name": "المرحلة 1: التأسيس الحوكمي",
+      "short": "م1: التأسيس الحوكمي",
+      "track": "execution",
+      "count": 5,
+      "high": 0,
+      "med": 0,
+      "low": 0,
+      "pct": 89,
+      "completed": 1,
+      "in_progress": 4,
+      "not_started": 0
+    },
+    {
+      "name": "المرحلة 2: تأمين وتجهيز المقر الإداري",
+      "short": "م2: تأمين وتجهيز المقر",
+      "track": "execution",
+      "count": 13,
+      "high": 0,
+      "med": 0,
+      "low": 0,
+      "pct": 62,
+      "completed": 7,
+      "in_progress": 1,
+      "not_started": 5
+    },
+    {
+      "name": "المرحلة 3: تفعيل الهيكل والتوظيف",
+      "short": "م3: تفعيل الهيكل والتوظيف",
+      "track": "execution",
+      "count": 12,
+      "high": 0,
+      "med": 0,
+      "low": 0,
+      "pct": 42,
+      "completed": 5,
+      "in_progress": 0,
+      "not_started": 7
+    },
+    {
+      "name": "المرحلة 4: التشغيل والتمكين",
+      "short": "م4: التشغيل والتمكين",
+      "track": "execution",
+      "count": 6,
+      "high": 0,
+      "med": 0,
+      "low": 0,
+      "pct": 0,
+      "completed": 0,
+      "in_progress": 0,
+      "not_started": 6
+    },
+    {
+      "name": "المرحلة 5: المتابعة والتقييم",
+      "short": "م5: المتابعة والتقييم",
+      "track": "execution",
+      "count": 5,
+      "high": 0,
+      "med": 0,
+      "low": 0,
+      "pct": 0,
+      "completed": 0,
+      "in_progress": 0,
+      "not_started": 5
+    }
+  ],
+  "tasks": [
+    {
+      "id": 1,
+      "group": "1. التخطيط المؤسسي والعمليات الداخلية",
+      "task": "بناء خريطة العمليات المؤسسية الشاملة",
+      "output": "خريطة عمليات معتمدة (Process Map)",
+      "owner": null,
+      "priority": "عالية",
+      "start": "2025-07-01",
+      "end": "2025-08-04",
+      "duration": 5,
+      "pct": 50,
+      "status": "in_progress",
+      "notes": "◐ جزئي/قيد التنفيذ\n1) تصميم خرائط العمليات: سجل ملاك العمليات، مصفوفة SIPOC، دليل تصنيف L0/L1/L2، لوحة KPI\n2) قائمة رئيسية أولية (49 عملية رئيسية + 30 فرعية) وخطة تنفيذ ميدانية 5 أسابيع\n3) لم تُعتمد الخريطة النهائية الموحّدة — بانتظار التحقق الميداني"
+    },
+    {
+      "id": 2,
+      "group": "1. التخطيط المؤسسي والعمليات الداخلية",
+      "task": "إعداد دليل الإجراءات التشغيلية الموحّد (SOPs)",
+      "output": "دليل إجراءات تشغيلية  (SOP Manual)",
+      "owner": null,
+      "priority": "عالية",
+      "start": "2025-07-22",
+      "end": "2025-08-25",
+      "duration": 5,
+      "pct": 50,
+      "status": "in_progress",
+      "notes": "\"◐ جزئي/قيد التنفيذ\n1) الدليل الإجرائي للتوظيف (المرحلة الأولى)\n2) إطار المنسّقين: الدليل التوجيهي ORG-GID-001 + حزمة قوالب ORG-TPL-007 (10 نماذج)\n3) 9 مسودات كاملة لبطاقة البرامج والخدمات (بطاقة 5) — وثيقتان معلّقتان لموافقة بيان الغامدي\n4) 5 وثائق كاملة لبطاقة العلاقات العامة (بطاقة 8)\n5) لم يصدر دليل SOP موحّد شامل لتسع الإدارات\""
+    },
+    {
+      "id": 3,
+      "group": "1. التخطيط المؤسسي والعمليات الداخلية",
+      "task": "تحليل الفجوات في العمليات الحالية",
+      "output": "تقرير تحليل الفجوات",
+      "owner": null,
+      "priority": "عالية",
+      "start": "2025-08-12",
+      "end": "2025-09-08",
+      "duration": 4,
+      "pct": 100,
+      "status": "completed",
+      "notes": "\"● منجز\n1) تقرير تحليل الدليل والهيكل التنظيمي (ORG-RPT-002، إصدار 1.0، 2026)\""
+    },
+    {
+      "id": 4,
+      "group": "1. التخطيط المؤسسي والعمليات الداخلية",
+      "task": "تصميم مصفوفة الصلاحيات والمسؤوليات (RACI)",
+      "output": "مصفوفة RACI معتمدة",
+      "owner": null,
+      "priority": "عالية",
+      "start": "2025-09-02",
+      "end": "2025-09-29",
+      "duration": 4,
+      "pct": 50,
+      "status": "in_progress",
+      "notes": "\"◐ جزئي/قيد التنفيذ\n1) مصفوفة تفويض الصلاحيات المعتمدة (ORG-GOV-004)\n2) قالب RACI موحّد ضمن حزمة ORG-TPL-007\n3) لم تُستكمل مصفوفات RACI التفصيلية لكل عملية — مرتبطة بالتحقق الميداني (منتصف أغسطس 2026)\""
+    },
+    {
+      "id": 21,
+      "group": "2. العقود والشؤون القانونية",
+      "task": "بناء سجل العقود والاتفاقيات المركزي",
+      "output": "سجل عقود مركزي",
+      "owner": null,
+      "priority": "عالية",
+      "start": "2025-07-15",
+      "end": "2025-08-18",
+      "duration": 5,
+      "pct": 0,
+      "status": "not_started",
+      "notes": "لم تبدآ بعد "
+    },
+    {
+      "id": 22,
+      "group": "2. العقود والشؤون القانونية",
+      "task": "إعداد نماذج عقود موحّدة معتمدة",
+      "output": "مكتبة نماذج عقود",
+      "owner": null,
+      "priority": "عالية",
+      "start": "2025-08-05",
+      "end": "2025-09-08",
+      "duration": 5,
+      "pct": 50,
+      "status": "in_progress",
+      "notes": "◐ جزئي/قيد التنفيذ\n1) عقد خدمات تفصيلي (18 مادة) لمشروع الموقع الإلكتروني\n2) لم تُوثَّق مكتبة نماذج عقود نمطية شاملة (خدمات/توريد/شراكة/رعاية)"
+    },
+    {
+      "id": 23,
+      "group": "2. العقود والشؤون القانونية",
+      "task": "مراجعة قانونية للعقود قبل الاعتماد",
+      "output": "تقرير مراجعة تعاقدية",
+      "owner": null,
+      "priority": "عالية",
+      "start": "2025-08-26",
+      "end": "2025-09-22",
+      "duration": 4,
+      "pct": 100,
+      "status": "completed",
+      "notes": "● منجز\n1) ملحق على عقد الاستشاري 2026/002 يوثّق المراجعة القانونية خلال نزاع أثر الجود"
+    },
+    {
+      "id": 24,
+      "group": "2. العقود والشؤون القانونية",
+      "task": "وضع آلية إدارة دورة حياة العقد",
+      "output": "إجراء إدارة العقود",
+      "owner": null,
+      "priority": "عالية",
+      "start": "2025-09-16",
+      "end": "2025-10-13",
+      "duration": 4,
+      "pct": 0,
+      "status": "not_started",
+      "notes": "لم تبدآ بعد "
+    },
+    {
+      "id": 5,
+      "group": "3. المراجعة الداخلية والرقابة",
+      "task": "بناء خطة مراجعة داخلية سنوية مبنية على المخاطر",
+      "output": "خطة مراجعة سنوية",
+      "owner": null,
+      "priority": "عالية",
+      "start": "2025-07-01",
+      "end": "2025-08-04",
+      "duration": 5,
+      "pct": 0,
+      "status": "not_started",
+      "notes": "○ لم يوثَّق\n1) لم تبذآ بعد"
+    },
+    {
+      "id": 6,
+      "group": "3. المراجعة الداخلية والرقابة",
+      "task": "تقييم بيئة الرقابة الداخلية",
+      "output": "تقرير تقييم الرقابة",
+      "owner": null,
+      "priority": "عالية",
+      "start": "2025-07-22",
+      "end": "2025-08-25",
+      "duration": 5,
+      "pct": 0,
+      "status": "not_started",
+      "notes": "○ لم يوثَّق\n1) لم تبذآ بعد"
+    },
+    {
+      "id": 7,
+      "group": "3. المراجعة الداخلية والرقابة",
+      "task": "إعداد برامج عمل المراجعة لكل دورة",
+      "output": "برامج عمل المراجعة",
+      "owner": null,
+      "priority": "عالية",
+      "start": "2025-08-12",
+      "end": "2025-09-08",
+      "duration": 4,
+      "pct": 0,
+      "status": "not_started",
+      "notes": "○ لم يوثَّق\n1) لم تبذآ بعد"
+    },
+    {
+      "id": 8,
+      "group": "3. المراجعة الداخلية والرقابة",
+      "task": "تنفيذ اختبارات الضوابط والاختبارات الجوهرية",
+      "output": "أوراق عمل المراجعة",
+      "owner": null,
+      "priority": "عالية",
+      "start": "2025-09-02",
+      "end": "2025-09-29",
+      "duration": 4,
+      "pct": 0,
+      "status": "not_started",
+      "notes": "○ لم يوثَّق\n1) لم تبذآ بعد"
+    },
+    {
+      "id": 17,
+      "group": "4. الحوكمة والامتثال وإدارة المخاطر",
+      "task": "تقييم نضج الحوكمة المؤسسية",
+      "output": "تقرير نضج الحوكمة",
+      "owner": null,
+      "priority": "عالية",
+      "start": "2025-07-08",
+      "end": "2025-08-11",
+      "duration": 5,
+      "pct": 50,
+      "status": "in_progress",
+      "notes": "◐ جزئي/قيد التنفيذ\n1) تقرير ORG-RPT-002 يتضمّن عناصر تشخيصية للهيكل والأدلة\n2) لم يصدر تقرير تقييم نضج حوكمة مستقل مقارنةً بلائحة حوكمة الجمعيات"
+    },
+    {
+      "id": 18,
+      "group": "4. الحوكمة والامتثال وإدارة المخاطر",
+      "task": "إعداد/تحديث دليل الحوكمة",
+      "output": "دليل حوكمة معتمد",
+      "owner": null,
+      "priority": "عالية",
+      "start": "2025-07-29",
+      "end": "2025-09-01",
+      "duration": 5,
+      "pct": 50,
+      "status": "in_progress",
+      "notes": "◐ جزئي/قيد التنفيذ\n1) وثائق حوكمة مفردة معتمدة: مصفوفة تفويض الصلاحيات (ORG-GOV-004)، مقترح الأرشفة وسجل الوثائق (ORG-OPS-005/ORG-REG-001)\n2) لم يصدر دليل حوكمة شامل موحّد (المجلس، اللجان، الإفصاح، المساءلة)"
+    },
+    {
+      "id": 19,
+      "group": "4. الحوكمة والامتثال وإدارة المخاطر",
+      "task": "تأسيس وتفعيل لجان المجلس",
+      "output": "لوائح عمل اللجان",
+      "owner": null,
+      "priority": "عالية",
+      "start": "2025-08-19",
+      "end": "2025-09-15",
+      "duration": 4,
+      "pct": 0,
+      "status": "not_started",
+      "notes": "○ لم يوثَّق\n1) لم تبذآ بعد"
+    },
+    {
+      "id": 20,
+      "group": "4. الحوكمة والامتثال وإدارة المخاطر",
+      "task": "بناء سجل المخاطر المؤسسية",
+      "output": "سجل المخاطر (Risk Register)",
+      "owner": null,
+      "priority": "عالية",
+      "start": "2025-09-09",
+      "end": "2025-10-06",
+      "duration": 4,
+      "pct": 0,
+      "status": "not_started",
+      "notes": "○ لم يوثَّق\n1) لم تبذآ بعد"
+    },
+    {
+      "id": 25,
+      "group": "5. النمو والتطوير المؤسسي",
+      "task": "تقييم القدرات المؤسسية الحالية",
+      "output": "تقرير تشخيص مؤسسي",
+      "owner": null,
+      "priority": "عالية",
+      "start": "2025-07-22",
+      "end": "2025-08-25",
+      "duration": 5,
+      "pct": 50,
+      "status": "in_progress",
+      "notes": "◐ جزئي/قيد التنفيذ\n1) تقرير ORG-RPT-002 يشخّص جانب الهيكل التنظيمي فقط\n2) لم يوثَّق تقرير تشخيص مؤسسي شامل (موارد بشرية + أنظمة + تمويل)"
+    },
+    {
+      "id": 26,
+      "group": "5. النمو والتطوير المؤسسي",
+      "task": "إعداد نموذج عمل مؤسسي مستدام",
+      "output": "نموذج العمل المؤسسي",
+      "owner": null,
+      "priority": "عالية",
+      "start": "2025-08-12",
+      "end": "2025-09-15",
+      "duration": 5,
+      "pct": 0,
+      "status": "not_started",
+      "notes": "○ لم يوثَّق\n1) لم يُعد نموذج عمل مؤسسي مستدام مستقل"
+    },
+    {
+      "id": 27,
+      "group": "5. النمو والتطوير المؤسسي",
+      "task": "تطوير الهيكل التنظيمي المتوافق مع النمو",
+      "output": "هيكل تنظيمي محدّث",
+      "owner": null,
+      "priority": "عالية",
+      "start": "2025-09-02",
+      "end": "2025-09-29",
+      "duration": 4,
+      "pct": 100,
+      "status": "completed",
+      "notes": "● منجز\n1) اعتماد المجلس للهيكل التنظيمي (01/07/2026) وتفعيله بالتعميم ORG-ADM-2026-001 (02/07/2026)\n2) مخطط تنظيمي تفاعلي (org_v2.html) لـ18 إدارة + تحديث بطاقات الوصف الوظيفي"
+    },
+    {
+      "id": 28,
+      "group": "5. النمو والتطوير المؤسسي",
+      "task": "بناء خطة تنويع مصادر الدخل",
+      "output": "خطة تنويع الدخل",
+      "owner": null,
+      "priority": "عالية",
+      "start": "2025-09-23",
+      "end": "2025-10-20",
+      "duration": 4,
+      "pct": 0,
+      "status": "not_started",
+      "notes": "○ لم يوثَّق\n1) لم تبذآ بعد"
+    },
+    {
+      "id": 9,
+      "group": "6. الجوانب المالية والمحاسبية",
+      "task": "مراجعة الدليل المحاسبي وشجرة الحسابات",
+      "output": "دليل محاسبي محدّث",
+      "owner": null,
+      "priority": "عالية",
+      "start": "2025-07-01",
+      "end": "2025-08-04",
+      "duration": 5,
+      "pct": 50,
+      "status": "in_progress",
+      "notes": "◐ جزئي/قيد التنفيذ\n1) تحديث الدليل المالي (ORG-FIN-001 إصدار 2.0): فصل المشتريات والعقود + فصل الزكاة/الضرائب\n2) مراجعة شجرة الحسابات التفصيلية مؤجّلة للمرحلة الثانية (لم تبدأ)"
+    },
+    {
+      "id": 10,
+      "group": "6. الجوانب المالية والمحاسبية",
+      "task": "تطوير الموازنة التقديرية السنوية",
+      "output": "موازنة سنوية معتمدة",
+      "owner": null,
+      "priority": "عالية",
+      "start": "2025-07-22",
+      "end": "2025-08-25",
+      "duration": 5,
+      "pct": 100,
+      "status": "completed",
+      "notes": "● منجز\n1) اعتماد الموازنة التقديرية ضمن المرحلة الأولى (01/07/2026)"
+    },
+    {
+      "id": 11,
+      "group": "6. الجوانب المالية والمحاسبية",
+      "task": "إعداد تقارير مالية إدارية دورية",
+      "output": "حزمة تقارير مالية",
+      "owner": null,
+      "priority": "عالية",
+      "start": "2025-08-12",
+      "end": "2025-09-08",
+      "duration": 4,
+      "pct": 100,
+      "status": "completed",
+      "notes": "● منجز\n1) حزمة تقارير مالية للنصف الأول 2026 (تصنيف المصروفات، قوالب برامجية، تحليل كشوف بنكية)"
+    },
+    {
+      "id": 12,
+      "group": "6. الجوانب المالية والمحاسبية",
+      "task": "تحليل الأداء المالي والمؤشرات",
+      "output": "تقرير تحليل مالي",
+      "owner": null,
+      "priority": "عالية",
+      "start": "2025-09-02",
+      "end": "2025-09-29",
+      "duration": 4,
+      "pct": 25,
+      "status": "in_progress",
+      "notes": "◐ جزئي/قيد التنفيذ\n1) تحليل مالي أساسي ضمن تقارير النصف الأول 2026\n2) لم يصدر تقرير مؤشرات مالية مقارن (سيولة، نسبة مصروفات إدارية، كفاءة إنفاق)"
+    },
+    {
+      "id": 29,
+      "group": "7. متابعة الأداء والخطط التشغيلية والتنفيذية",
+      "task": "بناء منظومة مؤشرات الأداء المؤسسي (KPIs)",
+      "output": "بطاقة مؤشرات أداء",
+      "owner": null,
+      "priority": "عالية",
+      "start": "2025-07-29",
+      "end": "2025-09-01",
+      "duration": 5,
+      "pct": 0,
+      "status": "not_started",
+      "notes": "○ لم يوثَّق\n1) لم تبذآ بعد"
+    },
+    {
+      "id": 30,
+      "group": "7. متابعة الأداء والخطط التشغيلية والتنفيذية",
+      "task": "تصميم لوحة متابعة الأداء (Dashboard)",
+      "output": "لوحة متابعة تفاعلية",
+      "owner": null,
+      "priority": "عالية",
+      "start": "2025-08-19",
+      "end": "2025-09-22",
+      "duration": 5,
+      "pct": 50,
+      "status": "in_progress",
+      "notes": "◐ جزئي/قيد التنفيذ\n1) لوحة متابعة تقدّم العقد التسويقي قيد التطوير — تحتاج حلاً خلفياً (Backend/قاعدة بيانات)"
+    },
+    {
+      "id": 31,
+      "group": "7. متابعة الأداء والخطط التشغيلية والتنفيذية",
+      "task": "متابعة تنفيذ الخطة التشغيلية",
+      "output": "تقرير متابعة تشغيلي",
+      "owner": null,
+      "priority": "عالية",
+      "start": "2025-09-09",
+      "end": "2025-10-06",
+      "duration": 4,
+      "pct": 50,
+      "status": "in_progress",
+      "notes": "◐ جزئي/قيد التنفيذ\n1) إطلاق تنفيذ الخطة عبر التعميم ORG-ADM-2026-001 (02/07/2026) مع متابعة مستمرة\n2) لم يصدر تقرير متابعة تشغيلي رسمي مستقل"
+    },
+    {
+      "id": 32,
+      "group": "7. متابعة الأداء والخطط التشغيلية والتنفيذية",
+      "task": "متابعة تنفيذ الخطة التنفيذية للمبادرات",
+      "output": "تقرير متابعة المبادرات",
+      "owner": null,
+      "priority": "عالية",
+      "start": "2025-09-30",
+      "end": "2025-10-27",
+      "duration": 4,
+      "pct": 50,
+      "status": "in_progress",
+      "notes": "◐ جزئي/قيد التنفيذ\n1) آلية المتابعة أعلاه مطبَّقة على المبادرات\n2) لم يصدر تقرير متابعة مبادرات منفصل وموثّق رسمياً"
+    },
+    {
+      "id": 37,
+      "group": "8. الدعم الاستشاري للإدارة العليا والمجلس",
+      "task": "تقديم المشورة الاستراتيجية لرئيس المجلس",
+      "output": "مذكرات مشورة استراتيجية",
+      "owner": null,
+      "priority": "عالية",
+      "start": "2025-08-12",
+      "end": "2025-09-15",
+      "duration": 5,
+      "pct": 50,
+      "status": "in_progress",
+      "notes": "◐ جزئي/قيد التنفيذ\n1) دعم استشاري مباشر لرئيس المجلس مضمَّن ضمن اللوائح والسياسات\n2) لم تُوثَّق مذكرات مشورة استراتيجية مستقلة"
+    },
+    {
+      "id": 38,
+      "group": "8. الدعم الاستشاري للإدارة العليا والمجلس",
+      "task": "إعداد أوراق العمل وملفات اتخاذ القرار",
+      "output": "أوراق عمل القرارات",
+      "owner": null,
+      "priority": "عالية",
+      "start": "2025-09-02",
+      "end": "2025-10-06",
+      "duration": 5,
+      "pct": 100,
+      "status": "completed",
+      "notes": "● منجز\n1) محضر مجلس الإدارة لإقرار الخطة التطويرية (الهيكل، التوظيف والرواتب، الموازنة، المقر الإداري)"
+    },
+    {
+      "id": 39,
+      "group": "8. الدعم الاستشاري للإدارة العليا والمجلس",
+      "task": "تقديم إحاطات تحليلية للقضايا الطارئة",
+      "output": "إحاطات تحليلية",
+      "owner": null,
+      "priority": "عالية",
+      "start": "2025-09-23",
+      "end": "2025-10-20",
+      "duration": 4,
+      "pct": 100,
+      "status": "completed",
+      "notes": "● منجز\n1) دعم استشاري عاجل خلال نزاع أثر الجود — موثّق في ملحق عقد 2026/002"
+    },
+    {
+      "id": 40,
+      "group": "8. الدعم الاستشاري للإدارة العليا والمجلس",
+      "task": "إعداد تقارير استشارية شهرية للإدارة",
+      "output": "تقرير استشاري شهري",
+      "owner": null,
+      "priority": "عالية",
+      "start": "2025-10-14",
+      "end": "2025-11-10",
+      "duration": 4,
+      "pct": 0,
+      "status": "not_started",
+      "notes": "○ لم يوثَّق\n1) لم تبذآ بعد"
+    },
+    {
+      "id": 33,
+      "group": "9. مراجعة المبادرات والمشاريع الجديدة",
+      "task": "تقييم جدوى المبادرات الجديدة",
+      "output": "تقرير جدوى المبادرة",
+      "owner": null,
+      "priority": "عالية",
+      "start": "2025-08-05",
+      "end": "2025-09-08",
+      "duration": 5,
+      "pct": 0,
+      "status": "not_started",
+      "notes": "○ لم يوثَّق\n1) لم تبذآ بعد"
+    },
+    {
+      "id": 34,
+      "group": "9. مراجعة المبادرات والمشاريع الجديدة",
+      "task": "مواءمة المبادرات مع التوجه الاستراتيجي",
+      "output": "مصفوفة المواءمة الاستراتيجية",
+      "owner": null,
+      "priority": "عالية",
+      "start": "2025-08-26",
+      "end": "2025-09-29",
+      "duration": 5,
+      "pct": 0,
+      "status": "not_started",
+      "notes": "○ لم يوثَّق\n1) لم تبذآ بعد"
+    },
+    {
+      "id": 35,
+      "group": "9. مراجعة المبادرات والمشاريع الجديدة",
+      "task": "تحليل مخاطر المشاريع المقترحة",
+      "output": "سجل مخاطر المشروع",
+      "owner": null,
+      "priority": "عالية",
+      "start": "2025-09-16",
+      "end": "2025-10-13",
+      "duration": 4,
+      "pct": 0,
+      "status": "not_started",
+      "notes": "○ لم يوثَّق\n1) لم تبذآ بعد"
+    },
+    {
+      "id": 36,
+      "group": "9. مراجعة المبادرات والمشاريع الجديدة",
+      "task": "إعداد دراسة التكلفة والعائد",
+      "output": "دراسة التكلفة والعائد",
+      "owner": null,
+      "priority": "عالية",
+      "start": "2025-10-07",
+      "end": "2025-11-03",
+      "duration": 4,
+      "pct": 0,
+      "status": "not_started",
+      "notes": "○ لم يوثَّق\n1) لم تبذآ بعد"
+    },
+    {
+      "id": 13,
+      "group": "10. مهام الخطة الاستراتيجية",
+      "task": "متابعة تنفيذ مخرجات الخطة الاستراتيجية",
+      "output": "تقرير متابعة / الاجتماع التحضيري وخطة العمل",
+      "owner": null,
+      "priority": "عالية",
+      "start": "2025-07-01",
+      "end": "2025-08-04",
+      "duration": 5,
+      "pct": 100,
+      "status": "completed",
+      "notes": "◐ جزئي/قيد التنفيذ\n1) عقد ورشة العمل التحضيرية مع المكتب الخبير/ وقف خبرات \n2) الاتفاق على خطة العمل للمتابعة\n"
+    },
+    {
+      "id": 14,
+      "group": "10. مهام الخطة الاستراتيجية",
+      "task": "مراجعة تحليل الوضع الراهن وتحديثه",
+      "output": "تحليل وضع راهن محدّث",
+      "owner": null,
+      "priority": "عالية",
+      "start": "2025-07-22",
+      "end": "2025-08-25",
+      "duration": 5,
+      "pct": 40,
+      "status": "in_progress",
+      "notes": "1) الحصول على بيانات المنصة الالكترونية لتحليل الوضع الراهن (SWOT/PESTEL)"
+    },
+    {
+      "id": 15,
+      "group": "10. مهام الخطة الاستراتيجية",
+      "task": "مراجعة الركائز والأهداف الاستراتيجية",
+      "output": "مصفوفة الركائز والأهداف",
+      "owner": null,
+      "priority": "عالية",
+      "start": "2025-08-12",
+      "end": "2025-09-08",
+      "duration": 4,
+      "pct": 0,
+      "status": "not_started",
+      "notes": "حسب الخطة"
+    },
+    {
+      "id": 16,
+      "group": "10. مهام الخطة الاستراتيجية",
+      "task": "ربط المبادرات بالأهداف الاستراتيجية",
+      "output": "مصفوفة الربط الاستراتيجي",
+      "owner": null,
+      "priority": "عالية",
+      "start": "2025-09-02",
+      "end": "2025-09-29",
+      "duration": 4,
+      "pct": 0,
+      "status": "not_started",
+      "notes": "حسب الخطة"
+    },
+    {
+      "id": 41,
+      "group": "11. الخدمات الاستشارية الأخرى ذات الصلة",
+      "task": "تنفيذ التكليفات الاستشارية الطارئة",
+      "output": "تقارير تكليفات خاصة",
+      "owner": null,
+      "priority": "متوسطة",
+      "start": "2025-08-19",
+      "end": "2025-09-22",
+      "duration": 5,
+      "pct": 0,
+      "status": "not_started",
+      "notes": "● منجز\n1) دعم قانوني/استشاري طارئ دون مقابل خلال نزاع أثر الجود — موثّق في ملحق عقد 2026/002"
+    },
+    {
+      "id": 42,
+      "group": "11. الخدمات الاستشارية الأخرى ذات الصلة",
+      "task": "إعداد دراسات وأبحاث مؤسسية مخصّصة",
+      "output": "دراسات مخصّصة",
+      "owner": null,
+      "priority": "متوسطة",
+      "start": "2025-09-09",
+      "end": "2025-10-13",
+      "duration": 5,
+      "pct": 0,
+      "status": "not_started",
+      "notes": "● منجز\n1) دراسة Benchmarking لسلّم الرواتب (ORG-HRM-009) مقابل 4 جمعيات + مقترح سلّم محدَّث إصدار 2.0\n2) الملاحق الرقمية الكاملة بانتظار ملفات إكسل المصدرية من الجمعية"
+    },
+    {
+      "id": 43,
+      "group": "11. الخدمات الاستشارية الأخرى ذات الصلة",
+      "task": "تقديم آراء فنية في قضايا مستجدة",
+      "output": "مذكرات رأي فني",
+      "owner": null,
+      "priority": "متوسطة",
+      "start": "2025-09-30",
+      "end": "2025-10-27",
+      "duration": 4,
+      "pct": 50,
+      "status": "in_progress",
+      "notes": "◐ جزئي/قيد التنفيذ\n1) الرأي الفني المقدَّم خلال نزاع أثر الجود كنموذج تطبيقي\n2) لم تُوثَّق مذكرات رأي فني مستقلة أخرى"
+    },
+    {
+      "id": 44,
+      "group": "11. الخدمات الاستشارية الأخرى ذات الصلة",
+      "task": "دعم الاستعداد للزيارات والتقييمات الرقابية",
+      "output": "ملف جاهزية التقييم",
+      "owner": null,
+      "priority": "متوسطة",
+      "start": "2025-10-21",
+      "end": "2025-11-17",
+      "duration": 4,
+      "pct": 0,
+      "status": "not_started",
+      "notes": "○ لم يوثَّق\n1) لم تبذآ بعد"
+    },
+    {
+      "id": 45,
+      "group": "المرحلة 1: التأسيس الحوكمي",
+      "task": "توثيق محضر مجلس الإدارة واعتماد القرارات",
+      "output": "محضر معتمد",
+      "owner": "رئيس المجلس / الأمانة / مهارش/ الجهني",
+      "priority": "عالية",
+      "start": "2026-07-01",
+      "end": "2026-07-07",
+      "duration": 1,
+      "pct": 90,
+      "status": "in_progress",
+      "notes": "محضر معتمد"
+    },
+    {
+      "id": 46,
+      "group": "المرحلة 1: التأسيس الحوكمي",
+      "task": "إصدار قرار تفويض الرئيس محدّد الصلاحيات",
+      "output": "قرار تفويض موثّق",
+      "owner": "رئيس المجلس / الأمانة / مهارش/ الجهني",
+      "priority": "عالية",
+      "start": "2026-07-01",
+      "end": "2026-07-07",
+      "duration": 1,
+      "pct": 90,
+      "status": "in_progress",
+      "notes": "قرار تفويض موثّق"
+    },
+    {
+      "id": 47,
+      "group": "المرحلة 1: التأسيس الحوكمي",
+      "task": "الاعتماد الرسمي للوثائق الأربع المكوّنة للخطة",
+      "output": "وثائق معتمدة ومرقّمة",
+      "owner": "رئيس المجلس / الأمانة / مهارش/ الجهني",
+      "priority": "عالية",
+      "start": "2026-07-01",
+      "end": "2026-07-14",
+      "duration": 2,
+      "pct": 90,
+      "status": "in_progress",
+      "notes": "وثائق معتمدة ومرقّمة"
+    },
+    {
+      "id": 48,
+      "group": "المرحلة 1: التأسيس الحوكمي",
+      "task": "أرشفة الخطة ومكوّناتها كمرجع معتمد",
+      "output": "أرشيف منظّم",
+      "owner": "الإدارة العامة / متعب",
+      "priority": "عالية",
+      "start": "2026-07-08",
+      "end": "2026-07-14",
+      "duration": 1,
+      "pct": 75,
+      "status": "in_progress",
+      "notes": "أرشيف منظّم"
+    },
+    {
+      "id": 49,
+      "group": "المرحلة 1: التأسيس الحوكمي",
+      "task": "تعميم إداري لجميع الموظفين - انطلاق أعمال الخطة التطويرية",
+      "output": "تعميم موزَّع",
+      "owner": "الإدارة العامة / متعب",
+      "priority": "عالية",
+      "start": "2026-07-15",
+      "end": "2026-07-21",
+      "duration": 1,
+      "pct": 100,
+      "status": "completed",
+      "notes": "تعميم موزَّع"
+    },
+    {
+      "id": 50,
+      "group": "المرحلة 2: تأمين وتجهيز المقر الإداري",
+      "task": "حصر خيارات المقر الإداري المتاحة ومطابقتها بمعايير الاختيار",
+      "output": "قائمة مواقع مرشّحة",
+      "owner": "الإدارة التنفيذية / مهارش/ الجهني",
+      "priority": "عالية",
+      "start": "2026-07-01",
+      "end": "2026-07-14",
+      "duration": 2,
+      "pct": 100,
+      "status": "completed",
+      "notes": "قائمة مواقع مرشّحة"
+    },
+    {
+      "id": 51,
+      "group": "المرحلة 2: تأمين وتجهيز المقر الإداري",
+      "task": "المعاينة الميدانية للمواقع المرشّحة وإعداد مقارنة فنية ومالية",
+      "output": "تقرير مقارنة مواقع",
+      "owner": "الإدارة التنفيذية / الإدارة المالية / مهارش/ الجهني",
+      "priority": "عالية",
+      "start": "2026-07-08",
+      "end": "2026-07-21",
+      "duration": 2,
+      "pct": 100,
+      "status": "completed",
+      "notes": "تقرير مقارنة مواقع"
+    },
+    {
+      "id": 52,
+      "group": "المرحلة 2: تأمين وتجهيز المقر الإداري",
+      "task": "التفاوض على الشروط الإيجارية لعقد المقر الإداري",
+      "output": "شروط تعاقدية متفق عليها",
+      "owner": "الإدارة التنفيذية / ماجد الجهني",
+      "priority": "عالية",
+      "start": "2026-07-15",
+      "end": "2026-07-28",
+      "duration": 2,
+      "pct": 100,
+      "status": "completed",
+      "notes": "شروط تعاقدية متفق عليها"
+    },
+    {
+      "id": 53,
+      "group": "المرحلة 2: تأمين وتجهيز المقر الإداري",
+      "task": "اعتماد التعاقد وتوقيع عقد إيجار المقر (توثيق منصة إيجار)",
+      "output": "عقد إيجار موثّق",
+      "owner": "الإدارة التنفيذية / ماجد الجهني",
+      "priority": "عالية",
+      "start": "2026-07-22",
+      "end": "2026-07-28",
+      "duration": 1,
+      "pct": 100,
+      "status": "completed",
+      "notes": "عقد إيجار موثّق"
+    },
+    {
+      "id": 54,
+      "group": "المرحلة 2: تأمين وتجهيز المقر الإداري",
+      "task": "استلام المقر ومعاينة حالته الراهنة وأنظمة السلامة",
+      "output": "محضر استلام",
+      "owner": "الإدارة التنفيذية / مهارش/ الجهني",
+      "priority": "عالية",
+      "start": "2026-07-29",
+      "end": "2026-08-04",
+      "duration": 1,
+      "pct": 100,
+      "status": "completed",
+      "notes": "محضر استلام"
+    },
+    {
+      "id": 55,
+      "group": "المرحلة 2: تأمين وتجهيز المقر الإداري",
+      "task": "تحديد أعمال التأهيل الأساسية للمقر (كهرباء / سباكة / تكييف)",
+      "output": "مقر جاهز فنياً",
+      "owner": "الإدارة التنفيذية / مهارش/ الجهني",
+      "priority": "عالية",
+      "start": "2026-07-29",
+      "end": "2026-08-11",
+      "duration": 2,
+      "pct": 100,
+      "status": "completed",
+      "notes": "مقر جاهز فنياً"
+    },
+    {
+      "id": 56,
+      "group": "المرحلة 2: تأمين وتجهيز المقر الإداري",
+      "task": "وصع تصميم وتخطيط داخلي لتوزيع المرافق والمكاتب والخدمات ",
+      "output": "تشطيبات مكتملة",
+      "owner": "الإدارة التنفيذية / مهارش/ الجهني",
+      "priority": "عالية",
+      "start": "2026-08-05",
+      "end": "2026-08-18",
+      "duration": 2,
+      "pct": 100,
+      "status": "completed",
+      "notes": "تشطيبات مكتملة"
+    },
+    {
+      "id": 57,
+      "group": "المرحلة 2: تأمين وتجهيز المقر الإداري",
+      "task": "اعداد وثيقة لطلب عرض السعر RFP ودعوة الشركات ",
+      "output": "بنية تقنية جاهزة",
+      "owner": "الإدارة التنفيذية / مهارش/ الجهني",
+      "priority": "عالية",
+      "start": "2026-08-05",
+      "end": "2026-08-25",
+      "duration": 3,
+      "pct": 80,
+      "status": "in_progress",
+      "notes": "بنية تقنية جاهزة"
+    },
+    {
+      "id": 58,
+      "group": "المرحلة 2: تأمين وتجهيز المقر الإداري",
+      "task": "توقيع عقد تنفيذ الاعمال في الموقع ",
+      "output": "بنية تقنية جاهزة",
+      "owner": "الإدارة التنفيذية / مهارش/ الجهني",
+      "priority": "عالية",
+      "start": "2026-08-05",
+      "end": "2026-08-25",
+      "duration": 3,
+      "pct": 0,
+      "status": "not_started",
+      "notes": "○ لم يوثَّق\n1) لم تبذآ بعد"
+    },
+    {
+      "id": 59,
+      "group": "المرحلة 2: تأمين وتجهيز المقر الإداري",
+      "task": "توريد وتركيب الأثاث والتجهيزات المكتبية للمقر",
+      "output": "مقر مؤثّث",
+      "owner": "الإدارة التنفيذية / مورّد الأثاث",
+      "priority": "عالية",
+      "start": "2026-08-12",
+      "end": "2026-08-25",
+      "duration": 2,
+      "pct": 0,
+      "status": "not_started",
+      "notes": "○ لم يوثَّق\n1) لم تبذآ بعد"
+    },
+    {
+      "id": 60,
+      "group": "المرحلة 2: تأمين وتجهيز المقر الإداري",
+      "task": "تركيب الهوية البصرية للجمعية داخل وخارج المقر",
+      "output": "هوية مثبّتة",
+      "owner": "تنمية الموارد/ التطوير والاستدامة / مصمّم الهوية",
+      "priority": "عالية",
+      "start": "2026-08-19",
+      "end": "2026-08-25",
+      "duration": 1,
+      "pct": 0,
+      "status": "not_started",
+      "notes": "○ لم يوثَّق\n1) لم تبذآ بعد"
+    },
+    {
+      "id": 61,
+      "group": "المرحلة 2: تأمين وتجهيز المقر الإداري",
+      "task": "الافتتاح التشغيلي للمقر الإداري ونقل الفريق",
+      "output": "مقر مُشغَّل",
+      "owner": "الإدارة التنفيذية / مهارش/ الجهني",
+      "priority": "عالية",
+      "start": "2026-08-26",
+      "end": "2026-09-01",
+      "duration": 1,
+      "pct": 0,
+      "status": "not_started",
+      "notes": "○ لم يوثَّق\n1) لم تبذآ بعد"
+    },
+    {
+      "id": 62,
+      "group": "المرحلة 2: تأمين وتجهيز المقر الإداري",
+      "task": "الصيانة الوقائية الدورية الأولى لمرافق المقر",
+      "output": "تقرير صيانة",
+      "owner": "الإدارة التنفيذية / فريق الصيانة",
+      "priority": "عالية",
+      "start": "2026-10-07",
+      "end": "2026-10-13",
+      "duration": 1,
+      "pct": 0,
+      "status": "not_started",
+      "notes": "○ لم يوثَّق\n1) لم تبذآ بعد"
+    },
+    {
+      "id": 63,
+      "group": "المرحلة 3: تفعيل الهيكل والتوظيف",
+      "task": "اعتماد وتعميم الهيكل والدليل التنظيمي",
+      "output": "هيكل مُفعّل",
+      "owner": "التطوير والاستدامة / مهارش/ الجهني",
+      "priority": "عالية",
+      "start": "2026-07-08",
+      "end": "2026-07-28",
+      "duration": 3,
+      "pct": 100,
+      "status": "completed",
+      "notes": "هيكل مُفعّل"
+    },
+    {
+      "id": 64,
+      "group": "المرحلة 3: تفعيل الهيكل والتوظيف",
+      "task": "إقرار مصفوفة الصلاحيات وخطوط الرفع",
+      "output": "مصفوفة معتمدة",
+      "owner": "الإدارة المالية/ التطوير والاستدامة / مهارش/ الجهني",
+      "priority": "عالية",
+      "start": "2026-07-15",
+      "end": "2026-08-04",
+      "duration": 3,
+      "pct": 100,
+      "status": "completed",
+      "notes": "مصفوفة معتمدة"
+    },
+    {
+      "id": 65,
+      "group": "المرحلة 3: تفعيل الهيكل والتوظيف",
+      "task": "تحديث بطاقات الوصف الوظيفي المفعّلة",
+      "output": "بطاقات محدّثة",
+      "owner": "اللجنة/ التطوير والاستدامة / إبراهيم مهارش",
+      "priority": "عالية",
+      "start": "2026-07-22",
+      "end": "2026-08-11",
+      "duration": 3,
+      "pct": 100,
+      "status": "completed",
+      "notes": "بطاقات محدّثة"
+    },
+    {
+      "id": 66,
+      "group": "المرحلة 3: تفعيل الهيكل والتوظيف",
+      "task": "اعتماد تصميم إعلان الوظائف وخطة النشر",
+      "output": "التصميم + خطة النشر",
+      "owner": "اللجنة/ التطوير والاستدامة / مهارش/ الجهني",
+      "priority": "عالية",
+      "start": "2026-07-29",
+      "end": "2026-08-04",
+      "duration": 1,
+      "pct": 100,
+      "status": "completed",
+      "notes": "التصميم + خطة النشر"
+    },
+    {
+      "id": 67,
+      "group": "المرحلة 3: تفعيل الهيكل والتوظيف",
+      "task": "نشر إعلان التوظيف في المجتمع واستقبال السير الذاتية",
+      "output": "إعلان منشور",
+      "owner": "اللجنة/ التطوير والاستدامة / متعب",
+      "priority": "عالية",
+      "start": "2026-07-29",
+      "end": "2026-09-01",
+      "duration": 5,
+      "pct": 100,
+      "status": "completed",
+      "notes": "إعلان منشور"
+    },
+    {
+      "id": 68,
+      "group": "المرحلة 3: تفعيل الهيكل والتوظيف",
+      "task": "إجراء المقابلات والترشيح للمقبولين",
+      "output": "نماذج تقييم مرشّحين",
+      "owner": "اللجنة/ التطوير والاستدامة / مهارش/ الجهني",
+      "priority": "عالية",
+      "start": "2026-08-12",
+      "end": "2026-08-25",
+      "duration": 2,
+      "pct": 0,
+      "status": "not_started",
+      "notes": "○ لم يوثَّق\n1) لم تبذآ بعد"
+    },
+    {
+      "id": 69,
+      "group": "المرحلة 3: تفعيل الهيكل والتوظيف",
+      "task": "الإعلان عن القائمة النهائية لأسماء المرشّحين المقبولين",
+      "output": "القائمة للمقبولين",
+      "owner": "اللجنة/ التطوير والاستدامة / مهارش/ الجهني",
+      "priority": "عالية",
+      "start": "2026-08-19",
+      "end": "2026-08-25",
+      "duration": 1,
+      "pct": 0,
+      "status": "not_started",
+      "notes": "○ لم يوثَّق\n1) لم تبذآ بعد"
+    },
+    {
+      "id": 70,
+      "group": "المرحلة 3: تفعيل الهيكل والتوظيف",
+      "task": "اعتماد العروض الوظيفية وإرسالها للمرشّحين",
+      "output": "عرض وظيفي",
+      "owner": "اللجنة/ التطوير والاستدامة / مهارش/ الجهني",
+      "priority": "عالية",
+      "start": "2026-08-19",
+      "end": "2026-08-25",
+      "duration": 1,
+      "pct": 0,
+      "status": "not_started",
+      "notes": "○ لم يوثَّق\n1) لم تبذآ بعد"
+    },
+    {
+      "id": 71,
+      "group": "المرحلة 3: تفعيل الهيكل والتوظيف",
+      "task": "استكمال متطلبات توظيف المقبولين في الوظائف الخمس",
+      "output": "ملف موظف",
+      "owner": "اللجنة/ التطوير والاستدامة / مهارش/ الجهني",
+      "priority": "عالية",
+      "start": "2026-08-19",
+      "end": "2026-09-15",
+      "duration": 4,
+      "pct": 0,
+      "status": "not_started",
+      "notes": "○ لم يوثَّق\n1) لم تبذآ بعد"
+    },
+    {
+      "id": 72,
+      "group": "المرحلة 3: تفعيل الهيكل والتوظيف",
+      "task": "توقيع العقود الوظيفية بشكل رسمي - منصة قوى",
+      "output": "عقود",
+      "owner": "اللجنة/ التطوير والاستدامة / ماجد الجهني",
+      "priority": "عالية",
+      "start": "2026-09-02",
+      "end": "2026-09-15",
+      "duration": 2,
+      "pct": 0,
+      "status": "not_started",
+      "notes": "○ لم يوثَّق\n1) لم تبذآ بعد"
+    },
+    {
+      "id": 73,
+      "group": "المرحلة 3: تفعيل الهيكل والتوظيف",
+      "task": "التسجيل في التأمينات وفتح ملفات الموظفين",
+      "output": "ملفات مكتملة",
+      "owner": "الإدارة العامة / متعب",
+      "priority": "عالية",
+      "start": "2026-09-02",
+      "end": "2026-09-29",
+      "duration": 4,
+      "pct": 0,
+      "status": "not_started",
+      "notes": "○ لم يوثَّق\n1) لم تبذآ بعد"
+    },
+    {
+      "id": 74,
+      "group": "المرحلة 3: تفعيل الهيكل والتوظيف",
+      "task": "بداية مباشرة الموظفين الجدد للعمل من المقر الجديد",
+      "output": "قرار مباشرة",
+      "owner": "الإدارة التنفيذية / —",
+      "priority": "عالية",
+      "start": "2026-09-16",
+      "end": "2026-09-22",
+      "duration": 1,
+      "pct": 0,
+      "status": "not_started",
+      "notes": "○ لم يوثَّق\n1) لم تبذآ بعد"
+    },
+    {
+      "id": 75,
+      "group": "المرحلة 4: التشغيل والتمكين",
+      "task": "مباشرة الإدارات مهامها وفق الدليل",
+      "output": "إدارات عاملة",
+      "owner": "اللجنة/ التطوير والاستدامة / مهارش/ الجهني",
+      "priority": "متوسطة",
+      "start": "2026-09-09",
+      "end": "2026-10-06",
+      "duration": 4,
+      "pct": 0,
+      "status": "not_started",
+      "notes": "○ لم يوثَّق\n1) لم تبذآ بعد"
+    },
+    {
+      "id": 76,
+      "group": "المرحلة 4: التشغيل والتمكين",
+      "task": "مواءمة كتلة الرواتب مع الموازنة",
+      "output": "تقرير مواءمة",
+      "owner": "الإدارة المالية/ التطوير والاستدامة / احمد عبدالعاطي",
+      "priority": "متوسطة",
+      "start": "2026-09-16",
+      "end": "2026-10-06",
+      "duration": 3,
+      "pct": 0,
+      "status": "not_started",
+      "notes": "○ لم يوثَّق\n1) لم تبذآ بعد"
+    },
+    {
+      "id": 77,
+      "group": "المرحلة 4: التشغيل والتمكين",
+      "task": "تفعيل الملف المالي وتطبيق سلّم الرواتب",
+      "output": "نظام مالي مُشغّل",
+      "owner": "الإدارة المالية/ التطوير والاستدامة / احمد عبدالعاطي",
+      "priority": "متوسطة",
+      "start": "2026-09-16",
+      "end": "2026-10-13",
+      "duration": 4,
+      "pct": 0,
+      "status": "not_started",
+      "notes": "○ لم يوثَّق\n1) لم تبذآ بعد"
+    },
+    {
+      "id": 78,
+      "group": "المرحلة 4: التشغيل والتمكين",
+      "task": "برامج تهيئة (Onboarding) للموظفين الجدد في المقر",
+      "output": "موظفون مؤهّلون",
+      "owner": "اللجنة/ التطوير والاستدامة / مهارش/ الجهني",
+      "priority": "متوسطة",
+      "start": "2026-09-23",
+      "end": "2026-10-20",
+      "duration": 4,
+      "pct": 0,
+      "status": "not_started",
+      "notes": "○ لم يوثَّق\n1) لم تبذآ بعد"
+    },
+    {
+      "id": 79,
+      "group": "المرحلة 4: التشغيل والتمكين",
+      "task": "تفعيل نماذج العمل والإجراءات الإدارية | نظام رافد",
+      "output": "إجراءات مطبّقة",
+      "owner": "التطوير والاستدامة / إبراهيم مهارش",
+      "priority": "متوسطة",
+      "start": "2026-09-23",
+      "end": "2026-10-27",
+      "duration": 5,
+      "pct": 0,
+      "status": "not_started",
+      "notes": "○ لم يوثَّق\n1) لم تبذآ بعد"
+    },
+    {
+      "id": 80,
+      "group": "المرحلة 4: التشغيل والتمكين",
+      "task": "إطلاق برامج تنمية الموارد الأولى",
+      "output": "حملات منطلقة",
+      "owner": "اللجنة/ التطوير والاستدامة / مهارش/ الجهني",
+      "priority": "متوسطة",
+      "start": "2026-10-07",
+      "end": "2026-11-17",
+      "duration": 6,
+      "pct": 0,
+      "status": "not_started",
+      "notes": "○ لم يوثَّق\n1) لم تبذآ بعد"
+    },
+    {
+      "id": 81,
+      "group": "المرحلة 5: المتابعة والتقييم",
+      "task": "إعداد مؤشرات أداء لكل إدارة",
+      "output": "لوحة مؤشرات",
+      "owner": "الإدارة العامة / متعب",
+      "priority": "متوسطة",
+      "start": "2026-11-04",
+      "end": "2026-11-24",
+      "duration": 3,
+      "pct": 0,
+      "status": "not_started",
+      "notes": "○ لم يوثَّق\n1) لم تبذآ بعد"
+    },
+    {
+      "id": 82,
+      "group": "المرحلة 5: المتابعة والتقييم",
+      "task": "متابعة تنفيذ الموازنة وتحليل الانحرافات",
+      "output": "تقرير مالي",
+      "owner": "الإدارة العامة / احمد عبدالعاطي",
+      "priority": "متوسطة",
+      "start": "2026-11-11",
+      "end": "2026-12-15",
+      "duration": 5,
+      "pct": 0,
+      "status": "not_started",
+      "notes": "○ لم يوثَّق\n1) لم تبذآ بعد"
+    },
+    {
+      "id": 83,
+      "group": "المرحلة 5: المتابعة والتقييم",
+      "task": "تقييم إنجاز الخطة التطويرية (شامل مسار المقر الإداري)",
+      "output": "تقرير تقييم",
+      "owner": "التطوير والاستدامة / إبراهيم مهارش",
+      "priority": "متوسطة",
+      "start": "2026-11-25",
+      "end": "2026-12-22",
+      "duration": 4,
+      "pct": 0,
+      "status": "not_started",
+      "notes": "○ لم يوثَّق\n1) لم تبذآ بعد"
+    },
+    {
+      "id": 84,
+      "group": "المرحلة 5: المتابعة والتقييم",
+      "task": "رفع التقرير الدوري الشامل لمجلس الإدارة",
+      "output": "تقرير للمجلس",
+      "owner": "التطوير والاستدامة / مهارش/ الجهني",
+      "priority": "متوسطة",
+      "start": "2026-12-09",
+      "end": "2026-12-29",
+      "duration": 3,
+      "pct": 0,
+      "status": "not_started",
+      "notes": "○ لم يوثَّق\n1) لم تبذآ بعد"
+    },
+    {
+      "id": 85,
+      "group": "المرحلة 5: المتابعة والتقييم",
+      "task": "تحديد أولويات المرحلة القادمة (الموجة الثانية للتوظيف)",
+      "output": "خطة لاحقة",
+      "owner": "التطوير والاستدامة / مهارش/ الجهني",
+      "priority": "متوسطة",
+      "start": "2026-12-16",
+      "end": "2026-12-29",
+      "duration": 2,
+      "pct": 0,
+      "status": "not_started",
+      "notes": "○ لم يوثَّق\n1) لم تبذآ بعد"
+    }
+  ]
+}
+</script>
+<script>
+(function(){
+  var DATA = JSON.parse(document.getElementById('dashboard-data').textContent);
+
+  var COLORS = {
+    completed: '#1F6F5C',
+    in_progress: '#C08A2E',
+    not_started: '#8A968F',
+    gold: '#B8863B',
+    teal: '#1F6F5C'
+  };
+
+  var STATUS_LABEL = {
+    completed: 'مكتملة',
+    in_progress: 'قيد التنفيذ',
+    not_started: 'لم تبدأ'
+  };
+
+  function el(html){
+    var t = document.createElement('template');
+    t.innerHTML = html.trim();
+    return t.content.firstElementChild;
+  }
+
+  // ---------- Generated note ----------
+  document.getElementById('period-badge').textContent = DATA.meta.period;
+  var today = new Date();
+  var dateStr = today.toLocaleDateString('ar-SA', {year:'numeric', month:'long', day:'numeric'});
+  document.getElementById('gen-note').textContent = 'آخر تحديث للبيانات: ' + dateStr;
+
+  // ---------- Hero ring ----------
+  var total = DATA.meta.total_tasks;
+  var sc = DATA.status_counts;
+  var R = 92, C = 2 * Math.PI * R;
+  var completedFrac = sc.completed / total;
+  var progressFrac = sc.in_progress / total;
+
+  var ringCompleted = document.getElementById('ring-completed');
+  var ringProgress = document.getElementById('ring-progress');
+  ringCompleted.style.strokeDasharray = (C * completedFrac) + ' ' + C;
+  ringCompleted.style.strokeDashoffset = 0;
+  ringProgress.style.strokeDasharray = (C * progressFrac) + ' ' + C;
+  ringProgress.style.strokeDashoffset = -(C * completedFrac);
+
+  document.getElementById('ring-pct').innerHTML = DATA.meta.overall_pct + '<span>%</span>';
+
+  var ringLegend = document.getElementById('ring-legend');
+  [
+    ['completed','مكتملة', sc.completed],
+    ['in_progress','قيد التنفيذ', sc.in_progress],
+    ['not_started','لم تبدأ', sc.not_started]
+  ].forEach(function(item){
+    ringLegend.appendChild(el(
+      '<span class="item"><span class="sw" style="background:'+COLORS[item[0]]+'"></span>'+item[1]+' ('+item[2]+')</span>'
+    ));
+  });
+
+  // ---------- KPI cards ----------
+  document.getElementById('kpi-total').textContent = total;
+  document.getElementById('kpi-done').textContent = sc.completed;
+  document.getElementById('kpi-prog').textContent = sc.in_progress;
+  document.getElementById('kpi-pending').textContent = sc.not_started;
+  document.getElementById('kpi-done-sub').textContent = Math.round(sc.completed/total*100) + '% من إجمالي المهام';
+  document.getElementById('kpi-prog-sub').textContent = Math.round(sc.in_progress/total*100) + '% من إجمالي المهام';
+  document.getElementById('kpi-pending-sub').textContent = Math.round(sc.not_started/total*100) + '% من إجمالي المهام';
+
+  // ---------- Groups horizontal bar chart ----------
+  var groups = DATA.groups;
+  try {
+  var ctx1 = document.getElementById('groupsChart').getContext('2d');
+  new Chart(ctx1, {
+    type: 'bar',
+    data: {
+      labels: groups.map(function(g){ return g.short; }),
+      datasets: [{
+        data: groups.map(function(g){ return g.pct; }),
+        backgroundColor: groups.map(function(g){
+          return g.track === 'execution' ? 'rgba(184,134,59,0.75)' : 'rgba(31,111,92,0.75)';
+        }),
+        borderRadius: 6,
+        barPercentage: 0.68,
+        categoryPercentage: 0.8
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          rtl: true,
+          callbacks: {
+            label: function(c){ return ' نسبة الإنجاز: ' + c.raw + '%'; }
+          }
+        }
+      },
+      scales: {
+        x: { min:0, max:100, grid:{ color:'#E4E7DE' }, ticks:{ callback:function(v){ return v+'%'; }, font:{family:"'IBM Plex Sans Arabic'"} } },
+        y: { grid:{ display:false }, ticks:{ font:{family:"'IBM Plex Sans Arabic'", size:11.5} } }
+      }
+    }
+  });
+
+  } catch(e){ console.error('groups chart failed to render (Chart.js may be blocked offline):', e); }
+
+  // ---------- Status doughnut ----------
+  try {
+  var ctx2 = document.getElementById('statusChart').getContext('2d');
+  new Chart(ctx2, {
+    type: 'doughnut',
+    data: {
+      labels: ['مكتملة','قيد التنفيذ','لم تبدأ'],
+      datasets: [{
+        data: [sc.completed, sc.in_progress, sc.not_started],
+        backgroundColor: [COLORS.completed, COLORS.in_progress, COLORS.not_started],
+        borderWidth: 3,
+        borderColor: '#FFFFFF'
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: '68%',
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: function(c){ return ' ' + c.label + ': ' + c.raw + ' مهمة'; }
+          }
+        }
+      }
+    }
+  });
+  } catch(e){ console.error('status chart failed to render (Chart.js may be blocked offline):', e); }
+  var legend2 = document.getElementById('status-legend-2');
+  [
+    ['completed','مكتملة'],['in_progress','قيد التنفيذ'],['not_started','لم تبدأ']
+  ].forEach(function(item){
+    var count = sc[item[0]];
+    legend2.appendChild(el(
+      '<span class="item"><span class="sw" style="background:'+COLORS[item[0]]+'"></span>'+item[1]+' <b>('+count+')</b></span>'
+    ));
+  });
+
+  // ---------- Priority strip ----------
+  var byPriority = {};
+  DATA.tasks.forEach(function(t){
+    var p = t.priority || 'غير محدد';
+    if(!byPriority[p]) byPriority[p] = { count:0, sum:0 };
+    byPriority[p].count++;
+    byPriority[p].sum += t.pct;
+  });
+  var priorityOrder = ['عالية','متوسطة','منخفضة'];
+  var priorityColor = { 'عالية': COLORS.gold, 'متوسطة': COLORS.in_progress ? '#1F6F5C' : '#1F6F5C', 'منخفضة': COLORS.not_started };
+  var pStrip = document.getElementById('priority-strip');
+  priorityOrder.forEach(function(p){
+    if(!byPriority[p]) return;
+    var d = byPriority[p];
+    var avg = Math.round(d.sum / d.count);
+    var barColor = p === 'عالية' ? '#B8863B' : (p === 'متوسطة' ? '#1F6F5C' : '#8A968F');
+    pStrip.appendChild(el(
+      '<div class="pr-card">'+
+        '<div><div class="pr-name">أولوية '+p+'</div><div class="pr-count">'+d.count+' مهمة</div></div>'+
+        '<div class="pr-bar-wrap"><div class="pr-bar" style="width:'+avg+'%; background:'+barColor+'"></div></div>'+
+        '<div class="pr-pct">'+avg+'%</div>'+
+      '</div>'
+    ));
+  });
+
+  // ---------- Group + task accordions ----------
+  function statusChipHtml(status){
+    return '<span class="status-chip '+status+'">'+STATUS_LABEL[status]+'</span>';
+  }
+
+  function barColorFor(pct){
+    if(pct >= 100) return COLORS.completed;
+    if(pct > 0) return COLORS.in_progress;
+    return COLORS.not_started;
+  }
+
+  function renderNotes(text){
+    if(!text) return '<div class="notes-list"><li>لا توجد ملاحظات مسجّلة</li></div>';
+    var clean = text.replace(/^"|"$/g,'').replace(/^[●◐○]\s*[^\n]*\n?/,'');
+    var lines = clean.split('\n').map(function(l){ return l.trim(); }).filter(Boolean);
+    if(lines.length === 0){
+      lines = [text.trim()];
+    }
+    var items = lines.map(function(l){
+      var stripped = l.replace(/^\d+\)\s*/, '');
+      return '<li>' + stripped.replace(/</g,'&lt;') + '</li>';
+    }).join('');
+    return '<ul class="notes-list">' + items + '</ul>';
+  }
+
+  function taskHtml(t){
+    var barColor = barColorFor(t.pct);
+    var owner = t.owner ? t.owner : '—';
+    return (
+      '<details class="task">'+
+        '<summary>'+
+          '<span class="task-idx">'+t.id+'</span>'+
+          '<span class="task-name">'+t.task+'</span>'+
+          statusChipHtml(t.status)+
+          '<span class="priority-chip">'+t.priority+'</span>'+
+          '<span class="task-bar-wrap"><span class="task-bar" style="width:'+t.pct+'%; background:'+barColor+'"></span></span>'+
+          '<span class="task-pct">'+t.pct+'%</span>'+
+          '<span class="task-chev">◂</span>'+
+        '</summary>'+
+        '<div class="task-body">'+
+          '<div class="task-grid">'+
+            '<div class="task-field"><b>المخرج المتوقع</b><span>'+(t.output||'—')+'</span></div>'+
+            '<div class="task-field"><b>الجهة المسؤولة / المكلَّف</b><span>'+owner+'</span></div>'+
+            '<div class="task-field"><b>المدة</b><span>'+t.duration+' أسابيع</span></div>'+
+            '<div class="task-field"><b>تاريخ البدء</b><span>'+(t.start||'—')+'</span></div>'+
+            '<div class="task-field"><b>تاريخ الانتهاء</b><span>'+(t.end||'—')+'</span></div>'+
+            '<div class="task-field"><b>الأولوية</b><span>'+t.priority+'</span></div>'+
+          '</div>'+
+          '<div class="notes-title">تفاصيل المخرجات المسجّلة</div>'+
+          renderNotes(t.notes)+
+        '</div>'+
+      '</details>'
+    );
+  }
+
+  function groupHtml(g){
+    var tasksForGroup = DATA.tasks.filter(function(t){ return t.group === g.name; });
+    var tasksHtml = tasksForGroup.map(taskHtml).join('');
+    return (
+      '<details class="group">'+
+        '<summary>'+
+          '<span class="grp-chev">◂</span>'+
+          '<span class="grp-name">'+g.name+'</span>'+
+          '<span class="grp-count">'+g.count+' مهمة · '+g.completed+' مكتملة · '+g.in_progress+' قيد التنفيذ · '+g.not_started+' لم تبدأ</span>'+
+          '<span class="grp-bar-wrap"><span class="grp-bar" style="width:'+g.pct+'%"></span></span>'+
+          '<span class="grp-pct">'+g.pct+'%</span>'+
+        '</summary>'+
+        '<div class="grp-body">'+tasksHtml+'</div>'+
+      '</details>'
+    );
+  }
+
+  var consultingGroups = groups.filter(function(g){ return g.track === 'consulting'; });
+  var executionGroups = groups.filter(function(g){ return g.track === 'execution'; });
+
+  document.getElementById('list-consulting').innerHTML = consultingGroups.map(groupHtml).join('');
+  document.getElementById('list-execution').innerHTML = executionGroups.map(groupHtml).join('');
+
+  // ---------- Execution track parent header (الخطة التطويرية للجمعية) ----------
+  var execHeader = document.getElementById('exec-parent-header');
+  if(execHeader){
+    var execTotal = DATA.meta.exec_total_tasks || executionGroups.reduce(function(s,g){return s+g.count;},0);
+    var execPct = DATA.meta.exec_overall_pct != null ? DATA.meta.exec_overall_pct :
+      Math.round(executionGroups.reduce(function(s,g){return s+g.pct*g.count;},0)/execTotal);
+    execHeader.innerHTML =
+      '<div>'+
+        '<div class="ep-title">الخطة التطويرية للجمعية</div>'+
+        '<div class="ep-sub">'+executionGroups.length+' مراحل تنفيذية ميدانية · '+execTotal+' مهمة إجمالًا (تأمين المقر، التوظيف، التشغيل، والمتابعة)</div>'+
+      '</div>'+
+      '<div class="ep-spacer"></div>'+
+      '<div class="ep-bar-wrap"><div class="ep-bar" style="width:'+execPct+'%"></div></div>'+
+      '<div class="ep-pct">'+execPct+'%</div>';
+  }
+
+})();
+
+</script>
+</body>
+</html>
